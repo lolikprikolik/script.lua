@@ -1,0 +1,196 @@
+-- ===== НОКЛИП (клавиша N) =====
+local Workspace = game:GetService("Workspace")
+local Players = game:GetService("Players")
+local Plr = Players.LocalPlayer
+local Clipon = false
+local Stepped = nil
+
+local function ToggleNoclip()
+    Clipon = not Clipon
+    if Clipon then
+        Stepped = game:GetService("RunService").Stepped:Connect(function()
+            if not Clipon then
+                Stepped:Disconnect()
+                return
+            end
+            for a, b in pairs(Workspace:GetChildren()) do
+                if b.Name == Plr.Name then
+                    for i, v in pairs(Workspace[Plr.Name]:GetChildren()) do
+                        if v:IsA("BasePart") then
+                            v.CanCollide = false
+                        end
+                    end
+                end
+            end
+        end)
+    else
+        if Stepped then Stepped:Disconnect() end
+    end
+end
+
+game:GetService("UserInputService").InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.N then
+        ToggleNoclip()
+    end
+end)
+
+-- ===== ПОЛЁТ (клавиши H, G, L, K) =====
+local args = _E and _E.ARGS or {}
+local FLYK = Enum.KeyCode.H
+local ANCK = Enum.KeyCode.G
+local FSTK = Enum.KeyCode.L
+local SLWK = Enum.KeyCode.K
+
+local MVKS = {
+    [Enum.KeyCode.D] = Vector3.new(1, 0, 0),
+    [Enum.KeyCode.A] = Vector3.new(-1, 0, 0),
+    [Enum.KeyCode.S] = Vector3.new(0, 0, 1),
+    [Enum.KeyCode.W] = Vector3.new(0, 0, -1),
+    [Enum.KeyCode.E] = Vector3.new(0, 1, 0),
+    [Enum.KeyCode.Q] = Vector3.new(0, -1, 0),
+    [Enum.KeyCode.Right] = Vector3.new(1, 0, 0),
+    [Enum.KeyCode.Left] = Vector3.new(-1, 0, 0),
+    [Enum.KeyCode.Down] = Vector3.new(0, 0, 1),
+    [Enum.KeyCode.Up] = Vector3.new(0, 0, -1),
+    [Enum.KeyCode.PageUp] = Vector3.new(0, 1, 0),
+    [Enum.KeyCode.PageDown] = Vector3.new(0, -1, 0),
+}
+
+local SPEED = args[1] or 127
+local REL_TO_CHAR = args[2] or false
+local MAX_TORQUE_RP = args[3] or 1e4
+local THRUST_P = args[4] or 1e5
+local MAX_THRUST = args[5] or 5e5
+local MAX_TORQUE_BG = args[6] or 3e4
+local THRUST_D = args[7] or math.huge
+local TURN_D = args[8] or 2e2
+local ROOT_PART = args[9]
+
+local keys_dn = {}
+local flying = false
+local enabled = false
+local move_dir = Vector3.new()
+local uis = game:GetService("UserInputService")
+local lp = game.Players.LocalPlayer
+local ms = lp:GetMouse()
+local humanoid
+local parent
+
+if _G.fly_evts then for _, e in next, _G.fly_evts do e:Disconnect() end end
+if _G.fly_rp then _G.fly_rp:Destroy() end
+if _G.fly_bg then _G.fly_bg:Destroy() end
+if args[1] == false then return end
+
+local function init()
+    if ROOT_PART then
+        parent = ROOT_PART
+        local model = parent:FindFirstAncestorWhichIsA("Model")
+        if model then humanoid = model:FindFirstAncestorWhichIsA("Humanoid") end
+    else
+        local ch = lp.Character
+        humanoid = ch:WaitForChild("Humanoid")
+        parent = humanoid.RootPart
+    end
+
+    if _G.fly_rp then _G.fly_rp:Destroy() end
+    if _G.fly_bg then _G.fly_bg:Destroy() end
+
+    local rp_h = MAX_TORQUE_RP
+    _G.fly_bg = Instance.new("BodyGyro", parent)
+    _G.fly_rp = Instance.new("RocketPropulsion", parent)
+    local md = Instance.new("Model")
+    _G.fly_pt = Instance.new("Part", md)
+    _G.fly_rp.MaxTorque = Vector3.new(rp_h, rp_h, rp_h)
+    _G.fly_bg.MaxTorque = Vector3.new()
+    md.PrimaryPart = _G.fly_pt
+    _G.fly_pt.Anchored = true
+    _G.fly_pt.CanCollide = false
+    _G.fly_rp.CartoonFactor = 1
+    _G.fly_rp.Target = _G.fly_pt
+    _G.fly_rp.MaxSpeed = SPEED
+    _G.fly_rp.MaxThrust = MAX_THRUST
+    _G.fly_rp.ThrustP = THRUST_P
+    _G.fly_rp.ThrustD = THRUST_D
+    _G.fly_rp.TurnP = THRUST_P
+    _G.fly_rp.TurnD = TURN_D
+    _G.fly_bg.P = 3e4
+    enabled = false
+end
+
+local function fly_dir()
+    local front
+    if REL_TO_CHAR then
+        front = parent.CFrame.LookVector
+    else
+        front = game.Workspace.CurrentCamera:ScreenPointToRay(ms.X, ms.Y).Direction
+    end
+    return CFrame.new(Vector3.new(), front) * move_dir
+end
+
+_G.fly_evts = {
+    lp.CharacterAdded:Connect(init),
+    uis.InputBegan:Connect(
+        function(i, p)
+            if p then return end
+            if i.KeyCode == FLYK then
+                enabled = not enabled
+                if enabled then
+                    if _G.fly_bg then
+                        local bg_h = MAX_TORQUE_BG
+                        _G.fly_bg.MaxTorque = Vector3.new(bg_h, 0, bg_h)
+                    end
+                    if _G.fly_rp then
+                        local rp_h = MAX_TORQUE_RP
+                        _G.fly_rp.MaxTorque = Vector3.new(rp_h, rp_h, rp_h)
+                    end
+                else
+                    if _G.fly_bg then
+                        _G.fly_bg.MaxTorque = Vector3.new()
+                    end
+                    if _G.fly_rp then
+                        _G.fly_rp.MaxTorque = Vector3.new()
+                    end
+                end
+            elseif i.KeyCode == ANCK then
+                parent.Anchored = not parent.Anchored
+            elseif i.KeyCode == FSTK then
+                SPEED = SPEED * (3 / 2)
+                _G.fly_rp.MaxSpeed = SPEED
+            elseif i.KeyCode == SLWK then
+                SPEED = SPEED / (3 / 2)
+                _G.fly_rp.MaxSpeed = SPEED
+            elseif MVKS[i.KeyCode] and not keys_dn[i.KeyCode] then
+                move_dir = move_dir + MVKS[i.KeyCode]
+                keys_dn[i.KeyCode] = true
+            end
+        end
+    ),
+    uis.InputEnded:Connect(
+        function(i, p)
+            if p then return end
+            if MVKS[i.KeyCode] and keys_dn[i.KeyCode] then
+                move_dir = move_dir - MVKS[i.KeyCode]
+                keys_dn[i.KeyCode] = nil
+            end
+        end
+    ),
+    game:GetService("RunService").RenderStepped:Connect(
+        function()
+            if not _G.fly_rp or not parent then return end
+            local do_fly = enabled and move_dir.Magnitude > 0
+            if flying ~= do_fly then
+                flying = do_fly
+                if humanoid then humanoid.AutoRotate = not do_fly end
+                if not do_fly then
+                    parent.Velocity = Vector3.new()
+                    _G.fly_rp:Abort()
+                    return
+                end
+                _G.fly_rp:Fire()
+            end
+            _G.fly_pt.Position = parent.Position + 0x1000 * fly_dir()
+        end
+    ),
+}
+init()
