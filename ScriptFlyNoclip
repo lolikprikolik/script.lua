@@ -1,0 +1,287 @@
+-- ===== НОКЛИП (GUI + переключатель) =====
+local Workspace = game:GetService("Workspace")
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local Noclip = Instance.new("ScreenGui")
+local BG = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local Toggle = Instance.new("TextButton")
+local StatusPF = Instance.new("TextLabel")
+local Status = Instance.new("TextLabel")
+local Plr = Players.LocalPlayer
+local Clipon = false
+
+Noclip.Name = "Noclip"
+Noclip.Parent = game.CoreGui
+
+BG.Name = "BG"
+BG.Parent = Noclip
+BG.BackgroundColor3 = Color3.new(0.0980392, 0.0980392, 0.0980392)
+BG.BorderColor3 = Color3.new(0.0588235, 0.0588235, 0.0588235)
+BG.BorderSizePixel = 2
+BG.Position = UDim2.new(0.149479166, 0, 0.82087779, 0)
+BG.Size = UDim2.new(0, 210, 0, 127)
+BG.Active = true
+BG.Draggable = true
+
+Title.Name = "Title"
+Title.Parent = BG
+Title.BackgroundColor3 = Color3.new(0.266667, 0.00392157, 0.627451)
+Title.BorderColor3 = Color3.new(0.180392, 0, 0.431373)
+Title.BorderSizePixel = 2
+Title.Size = UDim2.new(0, 210, 0, 33)
+Title.Font = Enum.Font.Highway
+Title.Text = "Noclip"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.FontSize = Enum.FontSize.Size32
+Title.TextSize = 30
+Title.TextStrokeColor3 = Color3.new(0.180392, 0, 0.431373)
+Title.TextStrokeTransparency = 0
+
+Toggle.Parent = BG
+Toggle.BackgroundColor3 = Color3.new(0.266667, 0.00392157, 0.627451)
+Toggle.BorderColor3 = Color3.new(0.180392, 0, 0.431373)
+Toggle.BorderSizePixel = 2
+Toggle.Position = UDim2.new(0.152380958, 0, 0.374192119, 0)
+Toggle.Size = UDim2.new(0, 146, 0, 36)
+Toggle.Font = Enum.Font.Highway
+Toggle.FontSize = Enum.FontSize.Size28
+Toggle.Text = "Toggle"
+Toggle.TextColor3 = Color3.new(1, 1, 1)
+Toggle.TextSize = 25
+Toggle.TextStrokeColor3 = Color3.new(0.180392, 0, 0.431373)
+Toggle.TextStrokeTransparency = 0
+
+StatusPF.Name = "StatusPF"
+StatusPF.Parent = BG
+StatusPF.BackgroundColor3 = Color3.new(1, 1, 1)
+StatusPF.BackgroundTransparency = 1
+StatusPF.Position = UDim2.new(0.314285725, 0, 0.708661377, 0)
+StatusPF.Size = UDim2.new(0, 56, 0, 20)
+StatusPF.Font = Enum.Font.Highway
+StatusPF.FontSize = Enum.FontSize.Size24
+StatusPF.Text = "Status:"
+StatusPF.TextColor3 = Color3.new(1, 1, 1)
+StatusPF.TextSize = 20
+StatusPF.TextStrokeColor3 = Color3.new(0.333333, 0.333333, 0.333333)
+StatusPF.TextStrokeTransparency = 0
+StatusPF.TextWrapped = true
+
+Status.Name = "Status"
+Status.Parent = BG
+Status.BackgroundColor3 = Color3.new(1, 1, 1)
+Status.BackgroundTransparency = 1
+Status.Position = UDim2.new(0.580952346, 0, 0.708661377, 0)
+Status.Size = UDim2.new(0, 56, 0, 20)
+Status.Font = Enum.Font.Highway
+Status.FontSize = Enum.FontSize.Size14
+Status.Text = "off"
+Status.TextColor3 = Color3.new(0.666667, 0, 0)
+Status.TextScaled = true
+Status.TextSize = 14
+Status.TextStrokeColor3 = Color3.new(0.180392, 0, 0.431373)
+Status.TextWrapped = true
+Status.TextXAlignment = Enum.TextXAlignment.Left
+
+Toggle.MouseButton1Click:connect(function()
+	if Status.Text == "off" then
+		Clipon = true
+		Status.Text = "on"
+		Status.TextColor3 = Color3.new(0,185,0)
+		Stepped = game:GetService("RunService").Stepped:Connect(function()
+			if not Clipon == false then
+				for a, b in pairs(Workspace:GetChildren()) do
+                if b.Name == Plr.Name then
+                for i, v in pairs(Workspace[Plr.Name]:GetChildren()) do
+                if v:IsA("BasePart") then
+                v.CanCollide = false
+                end end end end
+			else
+				Stepped:Disconnect()
+			end
+		end)
+	elseif Status.Text == "on" then
+		Clipon = false
+		Status.Text = "off"
+		Status.TextColor3 = Color3.new(170,0,0)
+	end
+end)
+
+-- ===== ПОЛЁТ (клавиши H, G, L, K) =====
+-- (оригинальный код полёта, без изменений)
+local args = _E and _E.ARGS or {}
+local FLYK = Enum.KeyCode.H
+local ANCK = Enum.KeyCode.G
+local FSTK = Enum.KeyCode.L
+local SLWK = Enum.KeyCode.K
+
+local MVKS = {
+	[Enum.KeyCode.D] = Vector3.new(01, 0, 0),
+	[Enum.KeyCode.A] = Vector3.new(-1, 0, 0),
+	[Enum.KeyCode.S] = Vector3.new(0, 0, 01),
+	[Enum.KeyCode.W] = Vector3.new(0, 0, -1),
+	[Enum.KeyCode.E] = Vector3.new(0, 1, 0),
+	[Enum.KeyCode.Q] = Vector3.new(0, -1, 0),
+
+	[Enum.KeyCode.Right] = Vector3.new(1, 0, 0),
+	[Enum.KeyCode.Left] = Vector3.new(-1, 0, 0),
+	[Enum.KeyCode.Down] = Vector3.new(0, 0, 1),
+	[Enum.KeyCode.Up] = Vector3.new(0, 0, -1),
+	[Enum.KeyCode.PageUp] = Vector3.new(0, 1, 0),
+	[Enum.KeyCode.PageDown] = Vector3.new(0, -1, 0),
+}
+
+local SPEED = args[1]
+if SPEED == nil then SPEED = 127 end
+
+local REL_TO_CHAR = args[2]
+if REL_TO_CHAR == nil then REL_TO_CHAR = false end
+
+local MAX_TORQUE_RP = args[3]
+if MAX_TORQUE_RP == nil then MAX_TORQUE_RP = 1e4 end
+
+local THRUST_P = args[4]
+if THRUST_P == nil then THRUST_P = 1e5 end
+
+local MAX_THRUST = args[5]
+if MAX_THRUST == nil then MAX_THRUST = 5e5 end
+
+local MAX_TORQUE_BG = args[6]
+if MAX_TORQUE_BG == nil then MAX_TORQUE_BG = 3e4 end
+
+local THRUST_D = args[7]
+if THRUST_D == nil then THRUST_D = math.huge end
+
+local TURN_D = args[8]
+if TURN_D == nil then TURN_D = 2e2 end
+
+local ROOT_PART = args[9]
+local keys_dn = {}
+local flying = false
+local enabled = false
+local move_dir = Vector3.new()
+local uis = game:GetService 'UserInputService'
+local lp = game.Players.LocalPlayer
+local ms = lp:GetMouse()
+local humanoid
+local parent
+
+if _G.fly_evts then for _, e in next, _G.fly_evts do e:Disconnect() end end
+if _G.fly_rp then _G.fly_rp:Destroy() end
+if _G.fly_bg then _G.fly_bg:Destroy() end
+if args[1] == false then return end
+
+local function init()
+	if ROOT_PART then
+		parent = ROOT_PART
+		local model = parent:FindFirstAncestorWhichIsA 'Model'
+		if model then humanoid = model:FindFirstAncestorWhichIsA 'Humanoid' end
+	else
+		local ch = lp.Character
+		humanoid = ch:WaitForChild 'Humanoid'
+		parent = humanoid.RootPart
+	end
+
+	if _G.fly_rp then _G.fly_rp:Destroy() end
+	if _G.fly_bg then _G.fly_bg:Destroy() end
+
+	local rp_h = MAX_TORQUE_RP
+	_G.fly_bg = Instance.new('BodyGyro', parent)
+	_G.fly_rp = Instance.new('RocketPropulsion', parent)
+	local md = Instance.new('Model', _G.fly_pt)
+	_G.fly_pt = Instance.new('Part', md)
+	_G.fly_rp.MaxTorque = Vector3.new(rp_h, rp_h, rp_h)
+	_G.fly_bg.MaxTorque = Vector3.new()
+	md.PrimaryPart = _G.fly_pt
+	_G.fly_pt.Anchored = true
+	_G.fly_pt.CanCollide = false
+	_G.fly_rp.CartoonFactor = 1
+	_G.fly_rp.Target = _G.fly_pt
+	_G.fly_rp.MaxSpeed = SPEED
+	_G.fly_rp.MaxThrust = MAX_THRUST
+	_G.fly_rp.ThrustP = THRUST_P
+	_G.fly_rp.ThrustD = THRUST_D
+	_G.fly_rp.TurnP = THRUST_P
+	_G.fly_rp.TurnD = TURN_D
+	_G.fly_bg.P = 3e4
+	enabled = false
+end
+
+local function fly_dir()
+	if REL_TO_CHAR then
+		front = parent.CFrame.LookVector
+	else
+		front = game.Workspace.CurrentCamera:ScreenPointToRay(ms.X, ms.Y).Direction
+	end
+	return CFrame.new(Vector3.new(), front) * move_dir
+end
+
+_G.fly_evts = {
+	lp.CharacterAdded:Connect(init),
+	uis.InputBegan:Connect(
+		function(i, p)
+			if p then
+				return
+			elseif i.KeyCode == FLYK then
+				enabled = not enabled
+				if enabled then
+					if _G.fly_bg then --
+						local bg_h = MAX_TORQUE_BG
+						_G.fly_bg.MaxTorque = Vector3.new(bg_h, 0, bg_h)
+					end
+					if _G.fly_rp then --
+						local rp_h = MAX_TORQUE_RP
+						_G.fly_rp.MaxTorque = Vector3.new(rp_h, rp_h, rp_h)
+					end
+				else
+					if _G.fly_bg then --
+						_G.fly_bg.MaxTorque = Vector3.new()
+					end
+					if _G.fly_rp then --
+						_G.fly_rp.MaxTorque = Vector3.new()
+					end
+				end
+
+			elseif i.KeyCode == ANCK then
+				parent.Anchored = not parent.Anchored
+
+			elseif i.KeyCode == FSTK then
+				SPEED = SPEED * (3 / 2)
+				_G.fly_rp.MaxSpeed = SPEED
+
+			elseif i.KeyCode == SLWK then
+				SPEED = SPEED / (3 / 2)
+				_G.fly_rp.MaxSpeed = SPEED
+
+			elseif MVKS[i.KeyCode] and not keys_dn[i.KeyCode] then
+				move_dir = move_dir + MVKS[i.KeyCode]
+				keys_dn[i.KeyCode] = true
+			end
+		end),
+	uis.InputEnded:Connect(
+		function(i, p)
+			if p then
+				return
+			elseif MVKS[i.KeyCode] and keys_dn[i.KeyCode] then
+				move_dir = move_dir - MVKS[i.KeyCode]
+				keys_dn[i.KeyCode] = nil
+			end
+		end),
+	game:GetService 'RunService'.RenderStepped:Connect(
+		function()
+			if not _G.fly_rp or not parent then return end
+			local do_fly = enabled and move_dir.Magnitude > 0
+			if flying ~= do_fly then
+				flying = do_fly
+				if humanoid then humanoid.AutoRotate = not do_fly end
+				if not do_fly then
+					parent.Velocity = Vector3.new()
+					_G.fly_rp:Abort()
+					return
+				end
+				_G.fly_rp:Fire()
+			end
+			_G.fly_pt.Position = parent.Position + 0x1000 * fly_dir()
+		end),
+}
+init()
