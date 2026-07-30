@@ -1,0 +1,283 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local ToggleButton = Instance.new("TextButton")
+local HighlightButton = Instance.new("TextButton")
+local LangButton = Instance.new("TextButton")
+local SpeedInput = Instance.new("TextBox")
+local NoclipLabel = Instance.new("TextLabel")
+local UICorner = Instance.new("UICorner")
+local UICorner2 = Instance.new("UICorner")
+local UICorner3 = Instance.new("UICorner")
+local UICorner4 = Instance.new("UICorner")
+local UICorner5 = Instance.new("UICorner")
+local Title = Instance.new("TextLabel")
+
+ScreenGui.Parent = CoreGui
+ScreenGui.Name = "GodModeGui"
+
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.Position = UDim2.new(0.1, 0, 0.4, 0)
+MainFrame.Size = UDim2.new(0, 160, 0, 270) -- Увеличена высота под новую кнопку
+UICorner.Parent = MainFrame
+
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(1, 0, 0.12, 0)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+
+-- Кнопка переключения языка
+LangButton.Parent = MainFrame
+LangButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+LangButton.Position = UDim2.new(0.1, 0, 0.13, 0)
+LangButton.Size = UDim2.new(0, 128, 0, 28)
+LangButton.Font = Enum.Font.SourceSansBold
+LangButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+LangButton.TextSize = 13
+UICorner5.Parent = LangButton
+
+-- God Mode
+ToggleButton.Parent = MainFrame
+ToggleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+ToggleButton.Position = UDim2.new(0.1, 0, 0.27, 0)
+ToggleButton.Size = UDim2.new(0, 128, 0, 32)
+ToggleButton.Font = Enum.Font.SourceSansBold
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.TextSize = 14
+UICorner2.Parent = ToggleButton
+
+-- Highlight Button
+HighlightButton.Parent = MainFrame
+HighlightButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+HighlightButton.Position = UDim2.new(0.1, 0, 0.43, 0)
+HighlightButton.Size = UDim2.new(0, 128, 0, 32)
+HighlightButton.Font = Enum.Font.SourceSansBold
+HighlightButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+HighlightButton.TextSize = 14
+UICorner4.Parent = HighlightButton
+
+-- Speed Input
+SpeedInput.Parent = MainFrame
+SpeedInput.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+SpeedInput.Position = UDim2.new(0.1, 0, 0.59, 0)
+SpeedInput.Size = UDim2.new(0, 128, 0, 32)
+SpeedInput.Font = Enum.Font.SourceSans
+SpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedInput.TextSize = 14
+UICorner3.Parent = SpeedInput
+
+-- Noclip Info Label
+NoclipLabel.Parent = MainFrame
+NoclipLabel.BackgroundTransparency = 1
+NoclipLabel.Position = UDim2.new(0, 0, 0.76, 0)
+NoclipLabel.Size = UDim2.new(1, 0, 0.2, 0)
+NoclipLabel.Font = Enum.Font.SourceSansItalic
+NoclipLabel.TextSize = 13
+
+-- Dragging
+local dragging, dragStart, startPos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+local currentSpeed = 16
+local godActive = false
+local noclipActive = false
+local highlightActive = false
+local menuVisible = true
+local isRussian = false
+local godConnection
+local speedConnection
+local noclipConnection
+
+-- Функция обновления текстов интерфейса при смене языка
+local function updateUI()
+    if isRussian then
+        LangButton.Text = "Язык: РУС"
+        Title.Text = "Читы"
+        ToggleButton.Text = godActive and "Бессмертие: ВКЛ" or "Бессмертие: ВЫКЛ"
+        HighlightButton.Text = highlightActive and "Подсветка: ВКЛ" or "Подсветка: ВЫКЛ"
+        SpeedInput.PlaceholderText = "Скорость (1-100)"
+        if not SpeedInput.Focused then SpeedInput.Text = "Скорость (1-100)" end
+        NoclipLabel.Text = noclipActive and "Проход сквозь стен [E]: ВКЛ" or "Проход сквозь стен [E]: ВЫКЛ"
+    else
+        LangButton.Text = "Language: ENG"
+        Title.Text = "Cheat Menu"
+        ToggleButton.Text = godActive and "God Mode: ON" or "God Mode: OFF"
+        HighlightButton.Text = highlightActive and "Highlight: ON" or "Highlight: OFF"
+        SpeedInput.PlaceholderText = "Speed (1-100)"
+        if not SpeedInput.Focused then SpeedInput.Text = "Speed (1-100)" end
+        NoclipLabel.Text = noclipActive and "Wall Noclip [E]: ON" or "Wall Noclip [E]: OFF"
+    end
+end
+
+-- Переключатель языка
+LangButton.MouseButton1Click:Connect(function()
+    isRussian = not isRussian
+    updateUI()
+end)
+
+-- God Mode
+ToggleButton.MouseButton1Click:Connect(function()
+    godActive = not godActive
+    if godActive then
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        godConnection = RunService.Heartbeat:Connect(function()
+            local char = LocalPlayer.Character
+            if char then
+                for _, part in pairs(char:GetChildren()) do
+                    if part:IsA("BasePart") then part.CanTouch = false end
+                end
+                local hum = char:FindFirstChild("Humanoid")
+                if hum then
+                    hum.Health = 100
+                    if char:FindFirstChild("Health") then char.Health:Destroy() end
+                end
+            end
+        end)
+    else
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        if godConnection then godConnection:Disconnect() end
+        local char = LocalPlayer.Character
+        if char then
+            for _, part in pairs(char:GetChildren()) do
+                if part:IsA("BasePart") then part.CanTouch = true end
+            end
+        end
+    end
+    updateUI()
+end)
+
+-- Highlight
+local function applyESP(part)
+    if not highlightActive then return end
+    if part:IsA("BasePart") then
+        if part.Size.X < 20 and part.Size.Y < 20 and part.Size.Z < 20 and
+           part.Name ~= "Water" and part.Name ~= "WaterDamage" and
+           part.Name ~= "Border" and part.Name ~= "Divider" and
+           part.Name ~= "Baseplate" and part.Name ~= "Ground" then
+ 
+            if not part:FindFirstChild("InvisibleESP") then
+                local box = Instance.new("BoxHandleAdornment")
+                box.Name = "InvisibleESP"
+                box.Size = part.Size + Vector3.new(0.1, 0.1, 0.1)
+                box.Color3 = Color3.fromRGB(255, 0, 0)
+                box.Transparency = 0.5
+                box.AlwaysOnTop = true
+                box.ZIndex = 5
+                box.Adornee = part
+                box.Parent = part
+            end
+        end
+    end
+end
+
+local function clearAllHighlights()
+    for _, part in pairs(workspace:GetDescendants()) do
+        local existingEsp = part:FindFirstChild("InvisibleESP")
+        if existingEsp then existingEsp:Destroy() end
+    end
+end
+
+HighlightButton.MouseButton1Click:Connect(function()
+    highlightActive = not highlightActive
+    if highlightActive then
+        HighlightButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        for _, part in pairs(workspace:GetDescendants()) do
+            applyESP(part)
+        end
+    else
+        HighlightButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        clearAllHighlights()
+    end
+    updateUI()
+end)
+
+-- Keyboard Inputs
+Mouse.KeyDown:Connect(function(key)
+    if game:GetService("UserInputService"):GetFocusedTextBox() then return end
+    local lowerKey = string.lower(key)
+ 
+    if lowerKey == "e" then
+        noclipActive = not noclipActive
+        if noclipActive then
+            NoclipLabel.TextColor3 = Color3.fromRGB(50, 200, 50)
+        else
+            NoclipLabel.TextColor3 = Color3.fromRGB(200, 50, 50)
+        end
+        updateUI()
+    end
+ 
+    if key == "]" or key == "}" or lowerKey == "ъ" then
+        menuVisible = not menuVisible
+        MainFrame.Visible = menuVisible
+    end
+end)
+
+-- Noclip
+noclipConnection = RunService.Stepped:Connect(function()
+    local char = LocalPlayer.Character
+    if char and noclipActive then
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        for _, part in pairs(char:GetChildren()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+        if hrp then
+            local raycastParams = RaycastParams.new()
+            raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+            raycastParams.FilterDescendantsInstances = {char}
+            local raycastResult = workspace:Raycast(hrp.Position, Vector3.new(0, -3.5, 0), raycastParams)
+            if raycastResult and raycastResult.Instance then
+                hrp.Velocity = Vector3.new(hrp.Velocity.X, 0, hrp.Velocity.Z)
+            end
+        end
+    end
+end)
+
+-- Speed Loop
+speedConnection = RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    if char then
+        local hum = char:FindFirstChild("Humanoid")
+        if hum then hum.WalkSpeed = currentSpeed end
+    end
+end)
+
+-- Speed Input Handler
+SpeedInput.FocusLost:Connect(function(enterPressed)
+    local value = tonumber(SpeedInput.Text)
+    if value then
+        value = math.clamp(value, 1, 100)
+        SpeedInput.Text = tostring(value)
+        currentSpeed = value
+    else
+        SpeedInput.Text = ""
+        updateUI()
+    end
+end)
+
+-- Инициализация текста при старте
+updateUI()
