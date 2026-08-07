@@ -1,0 +1,52 @@
+-- LocalScript в StarterGui или куда нужно
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "PortalGunMenu"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0.5, -100, 0.5, -50)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true  -- простое перетаскивание
+
+local addButton = Instance.new("TextButton", frame)
+addButton.Size = UDim2.new(0, 180, 0, 30)
+addButton.Position = UDim2.new(0.5, -90, 0.2, 0)
+addButton.Text = "Add Portal Gun"
+addButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+addButton.TextColor3 = Color3.new(1, 1, 1)
+addButton.BorderSizePixel = 0
+
+local removeButton = Instance.new("TextButton", frame)
+removeButton.Size = UDim2.new(0, 180, 0, 30)
+removeButton.Position = UDim2.new(0.5, -90, 0.6, 0)
+removeButton.Text = "Remove Portal Gun"
+removeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+removeButton.TextColor3 = Color3.new(1, 1, 1)
+removeButton.BorderSizePixel = 0
+
+addButton.MouseButton1Click:Connect(function()
+    local success, err = pcall(function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/randomguy194/dollar-tree-portal-gun/main/portal%20gun%20ported'))()
+    end)
+    if not success then
+        warn("Add failed: " .. tostring(err))
+    end
+end)
+
+removeButton.MouseButton1Click:Connect(function()
+    -- Удаляем Portal Gun из рюкзака и персонажа
+    local toolName = "Portal Gun" -- предполагаемое имя инструмента
+    local backpack = player:FindFirstChild("Backpack")
+    if backpack then
+        local tool = backpack:FindFirstChild(toolName)
+        if tool then tool:Destroy() end
+    end
+    local character = player.Character
+    if character then
+        local tool = character:FindFirstChild(toolName)
+        if tool then tool:Destroy() end
+    end
+end)
