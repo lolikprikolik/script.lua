@@ -1,7 +1,15 @@
--- Локальный скрипт для GUI (StarterGui или другое)
+-- LocalScript для инжектора (запусти один раз)
 local player = game.Players.LocalPlayer
-local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Проверяем, не создано ли уже меню (чтобы не дублировать при повторных запусках)
+if playerGui:FindFirstChild("PortalGunMenu") then
+    return -- меню уже есть, ничего не делаем
+end
+
+local gui = Instance.new("ScreenGui", playerGui)
 gui.Name = "PortalGunMenu"
+gui.ResetOnSpawn = false -- на всякий случай (не влияет на прямое создание)
 
 local frame = Instance.new("Frame", gui)
 frame.Size = UDim2.new(0, 200, 0, 100)
@@ -27,19 +35,19 @@ removeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 removeButton.TextColor3 = Color3.new(1, 1, 1)
 removeButton.BorderSizePixel = 0
 
--- Добавление портальной пушки (твой новый loadstring)
+-- Добавление портальной пушки (новая версия 1.1)
 addButton.MouseButton1Click:Connect(function()
     local success, err = pcall(function()
-        loadstring(game:HttpGet('https://raw.githubusercontent.com/lolikprikolik/script.lua/main/Portal%201.0'))()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/lolikprikolik/script.lua/main/Portal%201.1'))()
     end)
     if not success then
         warn("Add failed: " .. tostring(err))
     end
 end)
 
--- Удаление портальной пушки и всех порталов
+-- Удаление пушки и всех порталов
 removeButton.MouseButton1Click:Connect(function()
-    -- 1. Удаляем сам инструмент (ищем Tool с "Portal" в названии)
+    -- Удаляем инструмент Portal Gun из рюкзака и персонажа
     local function removeTool(container)
         for _, child in ipairs(container:GetChildren()) do
             if child:IsA("Tool") and string.find(string.lower(child.Name), "portal") then
@@ -52,7 +60,7 @@ removeButton.MouseButton1Click:Connect(function()
     local character = player.Character
     if character then removeTool(character) end
 
-    -- 2. Удаляем все порталы в Workspace (любые объекты с "Portal" в имени)
+    -- Удаляем все объекты с "portal" в имени из Workspace
     for _, obj in ipairs(workspace:GetDescendants()) do
         if obj and obj.Parent and string.find(string.lower(obj.Name), "portal") then
             pcall(function() obj:Destroy() end)
