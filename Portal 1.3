@@ -2,14 +2,13 @@
 local player = game.Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Проверяем, не создано ли уже меню (чтобы не дублировать при повторных запусках)
 if playerGui:FindFirstChild("PortalGunMenu") then
-    return -- меню уже есть, ничего не делаем
+    return
 end
 
 local gui = Instance.new("ScreenGui", playerGui)
 gui.Name = "PortalGunMenu"
-gui.ResetOnSpawn = false -- на всякий случай (не влияет на прямое создание)
+gui.ResetOnSpawn = false
 
 local frame = Instance.new("Frame", gui)
 frame.Size = UDim2.new(0, 200, 0, 100)
@@ -35,19 +34,33 @@ removeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 removeButton.TextColor3 = Color3.new(1, 1, 1)
 removeButton.BorderSizePixel = 0
 
--- Добавление портальной пушки (новая версия 1.1)
+-- Добавление портальной пушки
 addButton.MouseButton1Click:Connect(function()
+    -- Загружаем функционал портальной пушки
     local success, err = pcall(function()
-        loadstring(game:HttpGet('https://raw.githubusercontent.com/lolikprikolik/script.lua/main/Portal%201.1'))()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/lolikprikolik/script.lua/main/Portal%201.2'))()
     end)
     if not success then
-        warn("Add failed: " .. tostring(err))
+        warn("Ошибка загрузки скрипта: " .. tostring(err))
+    end
+
+    -- Добавляем физический инструмент в инвентарь, если его ещё нет
+    local backpack = player:FindFirstChild("Backpack")
+    if backpack and not backpack:FindFirstChild("Portal Gun") then
+        local tool = Instance.new("Tool")
+        tool.Name = "Portal Gun"
+        tool.RequiresHandle = false -- убираем требование Handle, чтобы не крашился
+        local handle = Instance.new("Part")
+        handle.Name = "Handle"
+        handle.Size = Vector3.new(1, 1, 1)
+        handle.BrickColor = BrickColor.new("Bright blue")
+        handle.Parent = tool
+        tool.Parent = backpack
     end
 end)
 
 -- Удаление пушки и всех порталов
 removeButton.MouseButton1Click:Connect(function()
-    -- Удаляем инструмент Portal Gun из рюкзака и персонажа
     local function removeTool(container)
         for _, child in ipairs(container:GetChildren()) do
             if child:IsA("Tool") and string.find(string.lower(child.Name), "portal") then
@@ -60,7 +73,6 @@ removeButton.MouseButton1Click:Connect(function()
     local character = player.Character
     if character then removeTool(character) end
 
-    -- Удаляем все объекты с "portal" в имени из Workspace
     for _, obj in ipairs(workspace:GetDescendants()) do
         if obj and obj.Parent and string.find(string.lower(obj.Name), "portal") then
             pcall(function() obj:Destroy() end)
