@@ -1,4 +1,4 @@
--- LocalScript в StarterGui или куда нужно
+-- Локальный скрипт для GUI (StarterGui или другое)
 local player = game.Players.LocalPlayer
 local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
 gui.Name = "PortalGunMenu"
@@ -9,7 +9,7 @@ frame.Position = UDim2.new(0.5, -100, 0.5, -50)
 frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 frame.BorderSizePixel = 0
 frame.Active = true
-frame.Draggable = true  -- простое перетаскивание
+frame.Draggable = true
 
 local addButton = Instance.new("TextButton", frame)
 addButton.Size = UDim2.new(0, 180, 0, 30)
@@ -27,26 +27,35 @@ removeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 removeButton.TextColor3 = Color3.new(1, 1, 1)
 removeButton.BorderSizePixel = 0
 
+-- Добавление портальной пушки (твой новый loadstring)
 addButton.MouseButton1Click:Connect(function()
     local success, err = pcall(function()
-        loadstring(game:HttpGet('https://raw.githubusercontent.com/randomguy194/dollar-tree-portal-gun/main/portal%20gun%20ported'))()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/lolikprikolik/script.lua/main/Portal%201.0'))()
     end)
     if not success then
         warn("Add failed: " .. tostring(err))
     end
 end)
 
+-- Удаление портальной пушки и всех порталов
 removeButton.MouseButton1Click:Connect(function()
-    -- Удаляем Portal Gun из рюкзака и персонажа
-    local toolName = "Portal Gun" -- предполагаемое имя инструмента
-    local backpack = player:FindFirstChild("Backpack")
-    if backpack then
-        local tool = backpack:FindFirstChild(toolName)
-        if tool then tool:Destroy() end
+    -- 1. Удаляем сам инструмент (ищем Tool с "Portal" в названии)
+    local function removeTool(container)
+        for _, child in ipairs(container:GetChildren()) do
+            if child:IsA("Tool") and string.find(string.lower(child.Name), "portal") then
+                pcall(function() child:Destroy() end)
+            end
+        end
     end
+    local backpack = player:FindFirstChild("Backpack")
+    if backpack then removeTool(backpack) end
     local character = player.Character
-    if character then
-        local tool = character:FindFirstChild(toolName)
-        if tool then tool:Destroy() end
+    if character then removeTool(character) end
+
+    -- 2. Удаляем все порталы в Workspace (любые объекты с "Portal" в имени)
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj and obj.Parent and string.find(string.lower(obj.Name), "portal") then
+            pcall(function() obj:Destroy() end)
+        end
     end
 end)
