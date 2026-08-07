@@ -1,4 +1,4 @@
--- LocalScript для инжектора (запусти один раз)
+-- LocalScript (запустить один раз через Solara)
 local player = game.Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -34,28 +34,13 @@ removeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 removeButton.TextColor3 = Color3.new(1, 1, 1)
 removeButton.BorderSizePixel = 0
 
--- Добавление портальной пушки
+-- Добавление оригинальной портальной пушки (dollar-tree)
 addButton.MouseButton1Click:Connect(function()
-    -- Загружаем функционал портальной пушки
     local success, err = pcall(function()
-        loadstring(game:HttpGet('https://raw.githubusercontent.com/lolikprikolik/script.lua/main/Portal%201.2'))()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/randomguy194/dollar-tree-portal-gun/main/portal%20gun%20ported'))()
     end)
     if not success then
-        warn("Ошибка загрузки скрипта: " .. tostring(err))
-    end
-
-    -- Добавляем физический инструмент в инвентарь, если его ещё нет
-    local backpack = player:FindFirstChild("Backpack")
-    if backpack and not backpack:FindFirstChild("Portal Gun") then
-        local tool = Instance.new("Tool")
-        tool.Name = "Portal Gun"
-        tool.RequiresHandle = false -- убираем требование Handle, чтобы не крашился
-        local handle = Instance.new("Part")
-        handle.Name = "Handle"
-        handle.Size = Vector3.new(1, 1, 1)
-        handle.BrickColor = BrickColor.new("Bright blue")
-        handle.Parent = tool
-        tool.Parent = backpack
+        warn("Add failed: " .. tostring(err))
     end
 end)
 
